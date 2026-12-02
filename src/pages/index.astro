@@ -32,9 +32,18 @@ const when = (t: (typeof allTalks)[number]) =>
   t.date
     ? t.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
     : String(t.year);
-// Recomputed on every build, so a talk stops saying "Upcoming" the next time the
-// site is deployed after the date passes.
-const isUpcoming = (t: (typeof allTalks)[number]) => !!t.date && t.date.getTime() > Date.now();
+// A talk counts as upcoming until its day is over: `date` parses as UTC midnight,
+// so the cut-off is the following midnight UTC (01:00 or 02:00 in Prague).
+// The build decides whether to render the tag at all; a script at the bottom of
+// the page hides it in the visitor's browser once the cut-off passes, so the tag
+// doesn't wait for a redeploy. Without JS it falls back to the build-time state.
+const DAY_MS = 24 * 60 * 60 * 1000;
+const upcomingUntil = (t: (typeof allTalks)[number]) =>
+  t.date ? new Date(t.date.getTime() + DAY_MS) : null;
+const isUpcoming = (t: (typeof allTalks)[number]) => {
+  const until = upcomingUntil(t);
+  return !!until && until.getTime() > Date.now();
+};
 const kindLabel: Record<string, string> = { workshop: 'Workshop', lab: 'Lab', panel: 'Panel' };
 
 const projects = (await getCollection('projects')).map((p) => p.data);
@@ -143,7 +152,7 @@ const sections = { talks: '01', history: '02', code: '03', writing: '04' };
             <span class="ledger-place">
               {t.location}
               {kindLabel[t.format] && <span class="badge">{kindLabel[t.format]}</span>}
-              {isUpcoming(t) && <span class="badge badge-accent">Upcoming</span>}
+              {isUpcoming(t) && <span class="badge badge-accent" data-upcoming-until={upcomingUntil(t)!.toISOString()}>Upcoming</span>}
             </span>
           </li>
         ))}
@@ -243,4 +252,11 @@ const sections = { talks: '01', history: '02', code: '03', writing: '04' };
       <a class="contact-email" href={`mailto:${profile.email}`}>{profile.email}</a>
     </div>
   </section>
+  <script>
+    // Drop "Upcoming" tags whose talk day has ended since the site was built.
+    const now = Date.now();
+    document.querySelectorAll<HTMLElement>('[data-upcoming-until]').forEach((tag) => {
+      if (Date.parse(tag.dataset.upcomingUntil ?? '') <= now) tag.remove();
+    });
+  </script>
 </Base>

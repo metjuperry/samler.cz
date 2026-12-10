@@ -1,6 +1,6 @@
 ---
-name: tools-devkit-build
-repo: https://github.com/TALXIS/tools-devkit-build
+name: sdk
+repo: https://github.com/TALXIS/sdk
 org: TALXIS
 language: "C#"
 role: contributor

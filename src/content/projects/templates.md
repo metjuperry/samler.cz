@@ -1,10 +1,10 @@
 ---
-name: tools-devkit-templates
-repo: https://github.com/TALXIS/tools-devkit-templates
+name: templates
+repo: https://github.com/TALXIS/templates
 org: TALXIS
 language: PowerShell
 role: contributor
-stars: 17
+stars: 18
 group: team
 order: 2
 summary: >-

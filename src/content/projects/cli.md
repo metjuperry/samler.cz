@@ -1,11 +1,11 @@
 ---
-name: tools-cli
-repo: https://github.com/TALXIS/tools-cli
+name: cli
+repo: https://github.com/TALXIS/cli
 org: TALXIS
 language: "C#"
 role: team
 roleNote: Built by the TALXIS team at NETWORG. I work with it daily and teach it in my ALM labs.
-stars: 19
+stars: 20
 group: team
 order: 1
 summary: >-
